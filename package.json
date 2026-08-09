@@ -1,0 +1,29 @@
+{
+  "name": "nexa-ia",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev-split.mjs",
+    "dev:app": "node scripts/dev-split.mjs app",
+    "dev:api": "npm run start:dev -w @nexa/api",
+    "dev:core": "npm run start:dev -w @nexa/assistant-core",
+    "dev:voice": "npm run start:dev -w @nexa/voice",
+    "dev:voice-engine": "node scripts/start-voice-engine.mjs",
+    "dev:frontend": "npm run dev -w @nexa/frontend",
+    "dev:one": "concurrently -k -n api,core,voice-engine,voice,web -c cyan,magenta,yellow,blue,green \"npm:dev:api\" \"npm:dev:core\" \"npm:dev:voice-engine\" \"npm:dev:voice\" \"npm:dev:frontend\"",
+    "build": "npm run build -w @nexa/shared && npm run build -w @nexa/nest-logging && npm run build -w @nexa/api && npm run build -w @nexa/assistant-core && npm run build -w @nexa/voice && npm run build -w @nexa/frontend",
+    "db:migrate": "npm run prisma:migrate -w @nexa/api",
+    "db:generate": "npm run prisma:generate -w @nexa/api",
+    "smoke:api": "node scripts/smoke-api.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

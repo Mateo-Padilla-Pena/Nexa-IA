@@ -1,0 +1,39 @@
+import { config } from 'dotenv';
+import { resolve } from 'path';
+config({ path: resolve(__dirname, '../.env') });
+
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import { WsAdapter } from '@nestjs/platform-ws';
+import {
+  createRequestLoggingMiddleware,
+  logBootstrap,
+  PrettyExceptionFilter,
+} from '@nexa/nest-logging';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
+
+  app.useWebSocketAdapter(new WsAdapter(app));
+  app.use(createRequestLoggingMiddleware('core'));
+  app.useGlobalFilters(new PrettyExceptionFilter('core'));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
+  app.enableCors({
+    origin: true,
+  });
+
+  const port = Number(process.env.CORE_PORT ?? 3011);
+  await app.listen(port);
+  logBootstrap('core', port);
+}
+
+bootstrap();
